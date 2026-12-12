@@ -5,6 +5,9 @@
   const stage = document.getElementById("stage");
   const LETTERS = ["A", "B", "C", "D"];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // **重點字** → 螢光筆標示
+  const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<em class="hl">$1</em>');
+  const ICONS = Object.assign({}, S.icons, window.QUIZ_ICONS || {});
 
   // 投影片清單：封面、每題（題目、答案）、結尾
   const slides = [{ type: "cover" }];
@@ -30,7 +33,7 @@
   function question(s) {
     const q = Q.questions[s.i];
     const opts = q.options.slice(0, 4);
-    const icon = q.icon && S.icons[q.icon] ? `<div class="q-icon">${S.icons[q.icon]}</div>` : "";
+    const icon = q.icon && ICONS[q.icon] ? `<div class="q-icon">${ICONS[q.icon]}</div>` : "";
     return `${tape}
       <header class="q-head">
         <span class="q-no">第 ${s.i + 1} 題</span><span class="q-total"> / ${Q.questions.length}</span>
@@ -38,7 +41,7 @@
       </header>
       <section class="q-body">
         ${icon}
-        <h2 class="q-prompt${q.prompt.length > 22 ? " long" : ""}">${esc(q.prompt)}</h2>
+        <h2 class="q-prompt${q.prompt.replace(/\*/g, "").length > 22 ? " long" : ""}">${rich(q.prompt)}</h2>
       </section>
       <div class="opts opts-${opts.length}">
         ${opts.map((o, k) => `
@@ -48,7 +51,7 @@
           </div>`).join("")}
       </div>
       <div class="explain${s.reveal ? " show" : ""}">
-        <p class="explain-text"><b>正解 ${LETTERS[opts.findIndex((o) => o.correct)] || ""}</b>${esc(q.explain)}</p>
+        <p class="explain-text${q.explain.length > 30 ? " long" : ""}"><b>正解 ${LETTERS[opts.findIndex((o) => o.correct)] || ""}</b>${esc(q.explain)}</p>
         ${q.source ? `<p class="explain-src">資料來源：${esc(q.source)}</p>` : ""}
       </div>`;
   }
